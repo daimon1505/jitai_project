@@ -1,7 +1,7 @@
 # JITAI Project – Milestones / Analysis
 
 **Team:** William Wang, Jia Bo, James Li, Diamond Dang
-**Status date:** November 3, 2026
+**Status date:** November 3, 2026 (personalization, Section 4, added December 2, 2026; the status table below has not been updated since November)
 
 | Milestone (from proposal) | Owner | Planned dates | Status |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | Random forest | Diamond | Oct 27 – Nov 14 | ⏳ In progress (uses the same feature table) |
 | Model evaluation / explainability | James | Nov 14 – Dec 4 | ⏳ Not started; groundwork below |
 
-Code: `code/01_etl_features.py` (ETL + features), `code/02_logistic_classifier.py` (model + evaluation).
+Code: `code/01_etl_features.py` (ETL + features), `code/02_logistic_classifier.py` (model + evaluation), `code/03_personalization.py` (personalization).
 All outputs are in `outputs/`.
 
 ---
@@ -86,7 +86,7 @@ For each EMA response we take the **10 minutes of sensor data ending at the resp
    - 260 more have fewer than 60 clean beats.
    - Only **891 (42%) are usable**.
 
-   Widening to 30 minutes raises this to 1,131 (54%) but makes the window less "momentary". Coverage also varies a lot by subject (4–61 usable windows each).
+   Widening to 30 minutes raises this to 1,131 (54%) but makes the window less "momentary". Coverage also varies a lot by subject (5–61 usable windows each).
 3. **Heavy motion artifacts.** 36% of all beats are flagged by the device as unreliable, plus about 6% more removed by our rules. This matches the proposal's "noisy signals" roadblock. In free-living data it is the main source of loss.
 4. **IBI and ACC streams do not always overlap.** 177 of the 891 usable windows have heartbeats but less than 20% ACC coverage. These are handled with imputation plus missing-indicators rather than dropped.
 5. **Small engineering issues:**
@@ -204,26 +204,80 @@ Full table: `outputs/logistic_results.csv`.
 2. **Per-person normalization is the single most important design choice.** It moves LOSO AUROC from 0.42 (worse than chance) to 0.54. Without it, the model learns differences *between* people that do not hold *within* a new person.
 3. **Elevated heart rate relative to one's own average is the strongest stress marker.** It is followed by LF power and movement. RMSSD and HF, the classic vagal markers, add little in 10-minute free-living windows.
 4. **Movement is a confounder.** Activity features carry weight in the model, so part of the detected "stress" may be physical activity. This supports the JITAI rule of triggering only when activity is low.
-5. **Performance is highly person-dependent.** Per-subject AUROC ranges from 0.20 to 1.00: 5 subjects are ≥ 0.80, while 12 of 30 are at or below chance. A single generic model is not enough, so personalization should become a core goal rather than a stretch goal.
+5. **Performance is highly person-dependent.** Per-subject AUROC ranges from 0.20 to 1.00: 5 subjects are ≥ 0.80, while 11 of 30 are below chance (0.50). This motivated the personalization experiment in Section 4.
 6. **Longer windows help slightly.** Moving from 10-min to 30-min windows adds about 0.03 AUROC and 27% more usable labels, at the cost of being less "momentary".
 7. **No gender difference was observed** (men 0.60 vs. women 0.59 mean per-subject AUROC). There is a possible age-cohort effect: subjects born in the 1970s average 0.43 vs. 0.65 for those born in the 1980s and 1990s. The groups are too small to conclude anything yet.
 
 ### 3.4 What this means for the remaining milestones
 - The 0.80 target from WESAD (a lab study) is unlikely to be reached by any cross-person model on free-living RELAX data. We propose reporting balanced accuracy and AUROC as the primary metrics. We also propose replacing "F1 > baseline" with "F1 > stratified baseline", since "always stress" trivially wins on F1 at a 30% positive rate.
 - The random forest should be compared on the identical LOSO splits. It may capture non-linear interactions such as "high HR *and* low movement".
-- The largest expected gain is from **personalization**, for example calibrating on each user's first week.
+- We expected the largest gain to come from **personalization**. Section 4 tests this: pooled AUROC rises a lot, but the gain comes from each person's stress base rate, not from the sensors.
 
 ---
 
-## 4. Next steps
+## 4. Personalization (stretch goal, implemented)
+
+### 4.1 Method
+We simulate a new user who answers some EMAs during a calibration period and then uses the system.
+
+- **Split by time.** For each held-out subject, the first 15 usable windows are the calibration period and all later windows are the test set. The test set is the same for every model and every number of labels, so results are comparable. Subjects need at least 20 usable windows, which leaves **24 of 31 subjects** (457 test windows at 10 min, 680 at 30 min).
+- **Labels used:** the first k = 5, 10, or 15 calibration labels. k = 0 is the generic model.
+- **Normalization:** features are centered on the subject's mean over the 15 calibration windows, without labels. No future data is used, unlike the whole-record z-score in Section 2.
+- **Tuning:** regularization and the strength of personalization are chosen by simulating the same procedure on inner folds of the training subjects.
+
+| Model | What is personal | Uses sensors? |
+|---|---|---|
+| Generic | nothing | yes |
+| Personal base rate | intercept only | **no** |
+| Personal intercept | intercept, with population feature weights | yes |
+| Personal intercept + slopes | all weights, shrunk toward the population weights | yes |
+
+The **personal base rate** model is the control. It gives a person the same score for every window, based only on how often they reported stress during calibration.
+
+We report two AUROCs. **Pooled** AUROC ranks all test windows together, so it also rewards knowing *who* is often stressed. **Within-person** AUROC only compares stress and non-stress windows from the same person, so it measures knowing *when* someone is stressed. A JITAI needs the second.
+
+### 4.2 Results
+Brackets are 95% CIs from a 2,000× bootstrap over subjects.
+
+| Window | Model | k | Pooled AUROC | Within-person AUROC | Balanced acc. | F1 |
+|---|---|---|---|---|---|---|
+| 10 min | Generic | 0 | 0.480 [0.38–0.58] | 0.502 [0.37–0.61] | 0.480 | 0.358 |
+| 10 min | Personal base rate (no sensors) | 15 | **0.805** [0.71–0.87] | 0.500 | 0.703 | 0.588 |
+| 10 min | Personal intercept | 15 | 0.804 [0.71–0.87] | 0.502 [0.37–0.61] | 0.703 | 0.588 |
+| 10 min | Personal intercept + slopes | 15 | 0.796 [0.70–0.86] | 0.546 [0.46–0.61] | 0.703 | 0.588 |
+| 30 min | Generic | 0 | 0.468 [0.37–0.57] | 0.603 [0.54–0.65] | 0.518 | 0.376 |
+| 30 min | Personal base rate (no sensors) | 15 | **0.785** [0.69–0.84] | 0.500 | 0.703 | 0.586 |
+| 30 min | Personal intercept | 15 | 0.765 [0.67–0.83] | 0.603 [0.54–0.65] | 0.704 | 0.587 |
+| 30 min | Personal intercept + slopes | 15 | 0.758 [0.66–0.82] | 0.544 [0.49–0.59] | 0.699 | 0.581 |
+
+On these test windows "always stress" has F1 = 0.466 (10 min) and 0.458 (30 min). Results for k = 5 and 10 are in `outputs/personalization_results.csv`, and paired differences with CIs are in `outputs/personalization_differences.csv`.
+
+![Personalization](outputs/figures/personalization.png)
+
+### 4.3 Interpretation
+1. **Personal labels raise pooled performance a lot.** With 15 labels, the personal intercept improves pooled AUROC over the generic model by 0.32 [0.20–0.44] at 10 min and 0.30 [0.17–0.40] at 30 min. With only 5 labels the gain is not clearly different from zero.
+2. **The sensors do not contribute to that gain.** The no-sensor base rate does as well or slightly better (personal intercept minus base rate: −0.001 [−0.016, 0.011] at 10 min and −0.021 [−0.067, 0.010] at 30 min). One personalized result reaches 0.80, but **we do not count the AUROC > 0.80 target as met by stress detection**, because a model that ignores the sensors reaches it too.
+3. **There is a weak within-person signal at 30 minutes only.** The within-person AUROC is 0.60 [0.54–0.65], above chance. At 10 minutes it is indistinguishable from chance. This signal comes from the generic weights. A personal intercept shifts all of a person's scores equally, so it cannot change within-person AUROC.
+4. **Personal slopes showed no reliable benefit.** The change in within-person AUROC at k = 15 is +0.04 [−0.03, 0.13] at 10 min and −0.06 [−0.10, 0.01] at 30 min. Fifteen noisy labels are too few to learn 15 feature weights.
+5. **For the JITAI:** a personal base rate can set how often to prompt someone, but not when. Timing would rest on the weak 30-minute signal, so false alarms would be common.
+
+### 4.4 Issues and caveats
+- **Tuning range.** In the first run the tuning often chose the edge of its grid, so we widened the grid and reran after seeing those results. The table shows the second run. The conclusions are the same in both: at k = 15 the base rate had the highest pooled AUROC, and the 30-minute within-person AUROC of the generic model was 0.60. Some choices still sit at the new edge, which corresponds to nearly zero sensor weights and an almost unpenalized intercept.
+- **Not comparable with Section 2.** Subjects, test windows, and normalization all differ, so the generic numbers here should not be read against the 0.54 / 0.57 there.
+- **Small sample.** CIs are wide, and only 19 (10 min) and 22 (30 min) subjects have both classes in their test windows and so count toward within-person AUROC.
+- **Calibration cost.** Fifteen *usable* windows need more than 15 EMAs, because over half of the 10-minute windows lack enough heartbeats.
+
+---
+
+## 5. Next steps
 - **Random forest (Diamond):** reuse `ema_windows_features_*.parquet` and the exact same LOSO splits and metrics so the results are directly comparable.
 - **Model evaluation (James):**
   - SHAP for both models.
   - Metrics by gender and age group, plus the artifact-rate table (we already have per-subject cleaning counts).
   - JITAI replay: precision and latency of a "sustained stress + low activity + cooldown" trigger.
 - **Improvements to try:**
-  - **Personalization:** fine-tune on each user's first week or first k labels. Given the per-subject spread, this is the most promising direction.
-  - Normalize only on the baseline phase (non-transductive).
+  - Use personal sensor baselines from continuous wear rather than only from the windows before EMAs.
+  - Report within-person AUROC and the personal base-rate baseline for every future model, including the random forest.
   - Add context features (time of day, workday flag).
   - Try other label definitions (mental effort, a combined score) and an activity filter before classification.
 
@@ -233,4 +287,5 @@ pip install pandas pyarrow openpyxl scipy scikit-learn matplotlib
 python -X utf8 code/01_etl_features.py RELAXDataset outputs 4                 # 10-min window
 WINDOW_MIN=30 python -X utf8 code/01_etl_features.py RELAXDataset outputs 4   # 30-min window
 python -X utf8 code/02_logistic_classifier.py outputs
+python -X utf8 code/03_personalization.py outputs                              # about 5 min
 ```

@@ -1,0 +1,110 @@
+
+=== 10 min: 24 subjects, 457 test windows, stress 0.304, always-stress F1 0.466, subjects with both classes 19
+        model   k  auroc  auroc_lo  auroc_hi  within_auroc  within_auroc_lo  within_auroc_hi  bal_acc  bal_acc_lo  bal_acc_hi     f1  f1_lo  f1_hi
+0     generic   0  0.480     0.383     0.581         0.502            0.373            0.605    0.480       0.394       0.557  0.358  0.198  0.495
+1  prior_only   5  0.664     0.500     0.815         0.500            0.500            0.500    0.580       0.459       0.721  0.398  0.167  0.611
+2  prior_only  10  0.775     0.656     0.850         0.500            0.500            0.500    0.712       0.595       0.800  0.601  0.386  0.741
+3  prior_only  15  0.805     0.711     0.867         0.500            0.500            0.500    0.703       0.579       0.789  0.588  0.363  0.715
+4   intercept   5  0.644     0.486     0.794         0.502            0.373            0.605    0.580       0.459       0.721  0.398  0.167  0.611
+5   intercept  10  0.766     0.638     0.847         0.502            0.373            0.605    0.697       0.578       0.785  0.585  0.377  0.726
+6   intercept  15  0.804     0.707     0.867         0.502            0.373            0.605    0.703       0.579       0.789  0.588  0.363  0.715
+7        full   5  0.624     0.485     0.763         0.539            0.490            0.587    0.578       0.459       0.717  0.394  0.167  0.606
+8        full  10  0.761     0.632     0.840         0.520            0.416            0.600    0.688       0.567       0.781  0.573  0.351  0.723
+9        full  15  0.796     0.702     0.862         0.546            0.458            0.607    0.703       0.579       0.789  0.588  0.363  0.715
+                a               b        metric   diff     lo     hi
+0    intercept_k5      generic_k0         auroc  0.164 -0.014  0.358
+1    intercept_k5      generic_k0  within_auroc  0.000  0.000  0.000
+4         full_k5      generic_k0         auroc  0.144 -0.024  0.330
+5         full_k5      generic_k0  within_auroc  0.038 -0.061  0.163
+8    intercept_k5   prior_only_k5         auroc -0.020 -0.075  0.009
+9    intercept_k5   prior_only_k5  within_auroc  0.002 -0.127  0.105
+12        full_k5   prior_only_k5         auroc -0.040 -0.109  0.019
+13        full_k5   prior_only_k5  within_auroc  0.039 -0.010  0.087
+16        full_k5    intercept_k5         auroc -0.020 -0.065  0.025
+17        full_k5    intercept_k5  within_auroc  0.038 -0.061  0.163
+20  intercept_k10      generic_k0         auroc  0.286  0.156  0.409
+21  intercept_k10      generic_k0  within_auroc  0.000  0.000  0.000
+24       full_k10      generic_k0         auroc  0.280  0.149  0.404
+25       full_k10      generic_k0  within_auroc  0.018 -0.050  0.104
+28  intercept_k10  prior_only_k10         auroc -0.009 -0.039  0.010
+29  intercept_k10  prior_only_k10  within_auroc  0.002 -0.127  0.105
+32       full_k10  prior_only_k10         auroc -0.014 -0.046  0.006
+33       full_k10  prior_only_k10  within_auroc  0.020 -0.084  0.100
+36       full_k10   intercept_k10         auroc -0.005 -0.017  0.006
+37       full_k10   intercept_k10  within_auroc  0.018 -0.050  0.104
+40  intercept_k15      generic_k0         auroc  0.324  0.197  0.443
+41  intercept_k15      generic_k0  within_auroc  0.000  0.000  0.000
+44       full_k15      generic_k0         auroc  0.316  0.189  0.436
+45       full_k15      generic_k0  within_auroc  0.044 -0.033  0.129
+48  intercept_k15  prior_only_k15         auroc -0.001 -0.016  0.011
+49  intercept_k15  prior_only_k15  within_auroc  0.002 -0.127  0.105
+52       full_k15  prior_only_k15         auroc -0.009 -0.033  0.009
+53       full_k15  prior_only_k15  within_auroc  0.046 -0.042  0.107
+56       full_k15   intercept_k15         auroc -0.008 -0.030  0.010
+57       full_k15   intercept_k15  within_auroc  0.044 -0.033  0.129
+                     C  lam_b   lam_w
+model      k                         
+full       5   0.00001  1.000   100.0
+           10  0.00001  0.300  1000.0
+           15  0.00001  0.003  1000.0
+intercept  5   0.00001  2.000     0.0
+           10  0.00001  0.300     0.0
+           15  0.00001  0.003     0.0
+prior_only 5   0.00001  2.000     0.0
+           10  0.00001  0.300     0.0
+           15  0.00001  0.003     0.0
+
+=== 30 min: 24 subjects, 680 test windows, stress 0.297, always-stress F1 0.458, subjects with both classes 22
+        model   k  auroc  auroc_lo  auroc_hi  within_auroc  within_auroc_lo  within_auroc_hi  bal_acc  bal_acc_lo  bal_acc_hi     f1  f1_lo  f1_hi
+0     generic   0  0.468     0.370     0.566         0.603            0.536            0.651    0.518       0.448       0.585  0.376  0.257  0.486
+1  prior_only   5  0.623     0.473     0.765         0.500            0.500            0.500    0.546       0.439       0.675  0.364  0.180  0.533
+2  prior_only  10  0.710     0.572     0.808         0.500            0.500            0.500    0.679       0.561       0.764  0.557  0.346  0.693
+3  prior_only  15  0.785     0.691     0.838         0.500            0.500            0.500    0.703       0.604       0.773  0.586  0.404  0.703
+4   intercept   5  0.561     0.435     0.704         0.603            0.536            0.651    0.542       0.439       0.672  0.368  0.202  0.530
+5   intercept  10  0.709     0.574     0.809         0.603            0.536            0.651    0.669       0.563       0.752  0.545  0.350  0.674
+6   intercept  15  0.765     0.665     0.829         0.603            0.536            0.651    0.704       0.605       0.775  0.587  0.405  0.707
+7        full   5  0.560     0.433     0.705         0.590            0.536            0.632    0.542       0.439       0.672  0.368  0.202  0.530
+8        full  10  0.708     0.574     0.807         0.582            0.523            0.622    0.669       0.563       0.752  0.545  0.350  0.674
+9        full  15  0.758     0.660     0.820         0.544            0.488            0.588    0.699       0.601       0.767  0.581  0.400  0.699
+                a               b        metric   diff     lo     hi
+0    intercept_k5      generic_k0         auroc  0.093 -0.050  0.248
+1    intercept_k5      generic_k0  within_auroc  0.000  0.000  0.000
+4         full_k5      generic_k0         auroc  0.092 -0.053  0.247
+5         full_k5      generic_k0  within_auroc -0.013 -0.053  0.015
+8    intercept_k5   prior_only_k5         auroc -0.062 -0.149  0.003
+9    intercept_k5   prior_only_k5  within_auroc  0.103  0.036  0.151
+12        full_k5   prior_only_k5         auroc -0.062 -0.149  0.001
+13        full_k5   prior_only_k5  within_auroc  0.090  0.036  0.132
+16        full_k5    intercept_k5         auroc -0.001 -0.007  0.001
+17        full_k5    intercept_k5  within_auroc -0.013 -0.053  0.015
+20  intercept_k10      generic_k0         auroc  0.241  0.074  0.381
+21  intercept_k10      generic_k0  within_auroc  0.000  0.000  0.000
+24       full_k10      generic_k0         auroc  0.240  0.072  0.380
+25       full_k10      generic_k0  within_auroc -0.022 -0.046  0.004
+28  intercept_k10  prior_only_k10         auroc -0.002 -0.018  0.015
+29  intercept_k10  prior_only_k10  within_auroc  0.103  0.036  0.151
+32       full_k10  prior_only_k10         auroc -0.002 -0.019  0.012
+33       full_k10  prior_only_k10  within_auroc  0.082  0.023  0.122
+36       full_k10   intercept_k10         auroc -0.001 -0.005  0.001
+37       full_k10   intercept_k10  within_auroc -0.022 -0.046  0.004
+40  intercept_k15      generic_k0         auroc  0.297  0.174  0.402
+41  intercept_k15      generic_k0  within_auroc  0.000  0.000  0.000
+44       full_k15      generic_k0         auroc  0.290  0.159  0.401
+45       full_k15      generic_k0  within_auroc -0.059 -0.104  0.008
+48  intercept_k15  prior_only_k15         auroc -0.021 -0.067  0.010
+49  intercept_k15  prior_only_k15  within_auroc  0.103  0.036  0.151
+52       full_k15  prior_only_k15         auroc -0.028 -0.070 -0.000
+53       full_k15  prior_only_k15  within_auroc  0.044 -0.012  0.088
+56       full_k15   intercept_k15         auroc -0.007 -0.028  0.006
+57       full_k15   intercept_k15  within_auroc -0.059 -0.104  0.008
+                    C  lam_b    lam_w
+model      k                         
+full       5   0.0001   3.00  10000.0
+           10  0.0001   1.00   1000.0
+           15  0.0001   0.03    100.0
+intercept  5   0.0001   3.00      0.0
+           10  0.0001   1.00      0.0
+           15  0.0001   0.03      0.0
+prior_only 5   0.0001   3.00      0.0
+           10  0.0001   1.00      0.0
+           15  0.0001   0.03      0.0
